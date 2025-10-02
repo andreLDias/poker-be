@@ -51,4 +51,46 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_includes response.body, "Player is not in this room"
   end
+
+  test "should start game with enough players" do
+    room = Room.create(name: "Test Room", max_players: 6)
+    playerOne = Player.create(name: "Test Player One")
+    playerTwo = Player.create(name: "Test Player Two")
+    post join_room_url(room), params: { player_id: playerOne.id }
+    assert_response :ok
+
+    post join_room_url(room), params: { player_id: playerTwo.id }
+    assert_response :ok
+
+    post start_room_url(room)
+    assert_response :ok
+    assert_includes response.body, "Game started"
+  end
+
+  test "should not start game when not enough players" do
+    room = Room.create(name: "Test Room", max_players: 6)
+    player = Player.create(name: "Test Player")
+    post join_room_url(room), params: { player_id: player.id }
+    assert_response :ok
+
+    post start_room_url(room)
+    assert_response :unprocessable_entity
+    assert_includes response.body, "Need at least 2 players to start"
+  end
+
+  test "should not start game when game already started" do
+    room = Room.create(name: "Test Room", max_players: 6)
+    playerOne = Player.create(name: "Test Player One")
+    playerTwo = Player.create(name: "Test Player Two")
+    post join_room_url(room), params: { player_id: playerOne.id }
+    post join_room_url(room), params: { player_id: playerTwo.id }
+    assert_response :ok
+
+    post start_room_url(room)
+    assert_response :ok
+
+    post start_room_url(room)
+    assert_response :unprocessable_entity
+    assert_includes response.body, "Game already started"
+  end
 end
