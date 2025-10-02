@@ -76,7 +76,7 @@ rails test
 - `GET /rooms/:id` - Get room details
 - `POST /rooms/:id/join` - Join a room
 - `POST /rooms/:id/leave` - Leave a room
-- `POST /rooms/:id/start_game` - Start a game in the room
+- `POST /rooms/:id/start` - Start a game in the room
 
 ### Games
 
@@ -144,3 +144,4 @@ rails db:reset
 Postgres config can be found at `config/database.yml`.
 
 Environment-specific settings are located in `config/environments/`.
+

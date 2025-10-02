@@ -7,7 +7,7 @@ Rails.application.routes.draw do
     member do
       post :join
       post :leave
-      post :start_game
+      post :start
     end
   end
 
