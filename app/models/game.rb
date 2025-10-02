@@ -1,6 +1,6 @@
 class Game < ApplicationRecord
   belongs_to :room
-  belongs_to :current_player, class_name: 'Player', optional: true
+  belongs_to :current_player, class_name: "Player", optional: true
   has_many :player_hands
 
   serialize :community_cards, Array

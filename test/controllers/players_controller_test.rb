@@ -1,8 +1,8 @@
-require 'test_helper'
+require "test_helper"
 
 class PlayersControllerTest < ActionDispatch::IntegrationTest
   test "should create player" do
-    assert_difference('Player.count') do
+    assert_difference("Player.count") do
       post players_url, params: { player: { name: "Test Player" } }
     end
     assert_response :created

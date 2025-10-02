@@ -1,4 +1,4 @@
-require 'test_helper'
+require "test_helper"
 
 class PlayerTest < ActiveSupport::TestCase
   test "should create player with default chips" do

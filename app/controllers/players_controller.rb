@@ -26,7 +26,7 @@ class PlayersController < ApplicationController
   def destroy
     player = Player.find(params[:id])
     player.destroy
-    render json: { message: 'Player deleted successfully' }
+    render json: { message: "Player deleted successfully" }
   end
 
   private
