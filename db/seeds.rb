@@ -53,7 +53,7 @@ created_rooms = []
   room = Room.create!(
     name: Faker::Game.title + " Table",
     max_players: Faker::Number.between(from: 2, to: 8),
-    status: [:waiting, :in_progress, :finished].sample
+    status: [ :waiting, :in_progress, :finished ].sample
   )
   created_rooms << room
 end
@@ -88,7 +88,7 @@ rooms_with_players = created_rooms.select { |room| room.players.any? }
 rooms_with_players.sample(5).each do |room|
   game = Game.create!(
     room: room,
-    phase: [:pre_flop, :flop, :turn, :river, :showdown].sample,
+    phase: [ :pre_flop, :flop, :turn, :river, :showdown ].sample,
     community_cards: generate_community_cards,
     pot: Faker::Number.between(from: 100, to: 5000),
     current_player: room.players.sample
