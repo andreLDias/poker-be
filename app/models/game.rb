@@ -3,6 +3,6 @@ class Game < ApplicationRecord
   belongs_to :current_player, class_name: "Player", optional: true
   has_many :player_hands
 
-  serialize :community_cards, coder: Array
+  serialize :community_cards, type: Array
   enum phase: { pre_flop: 0, flop: 1, turn: 2, river: 3, showdown: 4 }
 end
