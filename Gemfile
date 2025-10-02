@@ -38,4 +38,7 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # Generate fake data for testing and development
+  gem "faker", "~> 3.0"
 end
