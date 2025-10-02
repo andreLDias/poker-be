@@ -1,29 +1,32 @@
-# README
+# Poker API
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+An API for poker games
 
-Things you may want to cover:
+## Prerequisites
 
-* Ruby version
+- Ruby 3.4.6 (RVM strongly recommended)
+- PostgreSQL 12+
+- Rails 7.2.2+
 
-* System dependencies
+## Installation
 
-* Configuration
+1. **Clone the repository**
 
-* Database creation
+   ```bash
+   git clone <repository-url>
+   cd poker-be
+   ```
 
-* Database initialization
+2. **Install Ruby dependencies**
 
-* How to run the test suite
+   ```bash
+   bundle install
+   ```
 
-* Services (job queues, cache servers, search engines, etc.)
+3. **Setup PostgreSQL**
 
-* Deployment instructions
+   - Install PostgreSQL on your system
 
-<<<<<<< Updated upstream
-* ...
-=======
 4. **Configure environment variables**
    WIP
 
@@ -141,4 +144,4 @@ rails db:reset
 Postgres config can be found at `config/database.yml`.
 
 Environment-specific settings are located in `config/environments/`.
->>>>>>> Stashed changes
+
