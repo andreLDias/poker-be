@@ -58,6 +58,41 @@ class RoomsController < ApplicationController
     render json: { message: "Player left successfully" }
   end
 
+  # POST /rooms/:id/start
+  def start
+    room = Room.find(params[:id])
+
+    if room.players.count < 2
+      return render json: { error: "Need at least 2 players to start" }, status: :unprocessable_entity
+    end
+
+    if room.game.present?
+      return render json: { error: "Game already started" }, status: :unprocessable_entity
+    end
+
+    game = room.create_game!(
+      phase: :pre_flop,
+      community_cards: [],
+      pot: 0
+    )
+
+    distribute_cards(game, room.players)
+
+    first_player = room.players.first
+    game.update!(current_player: first_player)
+
+    room.update!(status: :in_progress)
+
+    render json: {
+      message: "Game started",
+      initial_state: {
+        players: room.players.map { |player| player_state(player, game) },
+        community_cards: game.community_cards,
+        pot: game.pot
+      }
+    }
+  end
+
   private
 
   def room_params
@@ -79,5 +114,25 @@ class RoomsController < ApplicationController
 
   def leave_params
     params.permit(:player_id)
+  end
+
+  def distribute_cards(game, players)
+    # TODO: Implement logic to distribute cards
+    players.each do |player|
+      PlayerHand.create!(
+        game: game,
+        player: player,
+        cards: [ "2H", "5D" ] # TODO: Mock for now
+      )
+    end
+  end
+
+  def player_state(player, game)
+    player_hand = PlayerHand.find_by(game: game, player: player)
+    {
+      id: player.id,
+      cards: player_hand&.cards || [],
+      chips: player.chips
+    }
   end
 end
