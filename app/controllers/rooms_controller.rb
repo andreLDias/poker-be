@@ -93,6 +93,34 @@ class RoomsController < ApplicationController
     }
   end
 
+  # GET /rooms/1/player_hand?player_id=5
+  def player_hand
+    room = Room.find(params[:id])
+    player = Player.find(params[:player_id])
+
+    if room.players.include?(player)
+      game = room.game
+
+      if game.present?
+        player_hand = PlayerHand.find_by(game: game, player: player)
+
+        render json: {
+          player: {
+            id: player.id,
+            name: player.name,
+            chips: player.chips
+          },
+          cards: player_hand&.cards || [],
+          game_phase: game.phase
+        }
+      else
+        render json: { error: "No active game in this room" }, status: :unprocessable_entity
+      end
+    else
+      render json: { error: "Player not in this room" }, status: :not_found
+    end
+  end
+
   private
 
   def room_params
