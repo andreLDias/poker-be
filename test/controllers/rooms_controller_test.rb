@@ -108,7 +108,7 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     get player_hand_room_url(room), params: { player_id: playerOne.id }
 
     assert_response :ok
-    assert_includes response.body, "Test Player"
+    assert_includes response.body, "Test Player One"
   end
 
   test "should not get player hand when player not in room" do

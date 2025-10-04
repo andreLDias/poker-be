@@ -93,7 +93,7 @@ class RoomsController < ApplicationController
     }
   end
 
-  # GET /rooms/1/player_hand?player_id=5
+  # GET /rooms/:id/player_hand?player_id=player_id
   def player_hand
     room = Room.find(params[:id])
     player = Player.find(params[:player_id])
