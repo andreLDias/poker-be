@@ -11,6 +11,30 @@
 			"name": "Player",
 			"item": [
 				{
+					"name": "Get a player",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/players/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"players",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Get all players",
 					"event": [
 						{
@@ -144,30 +168,6 @@
 						"description": "This is a DELETE request, and it is used to delete data that was previously created via a POST request. You typically identify the entity being updated by including an identifier in the URL (eg. `id=1`).\n\nA successful DELETE request typically returns a `200 OK`, `202 Accepted`, or `204 No Content` response code."
 					},
 					"response": []
-				},
-				{
-					"name": "Get a player",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{base_url}}/players/:id",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"players",
-								":id"
-							],
-							"variable": [
-								{
-									"key": "id",
-									"value": ""
-								}
-							]
-						}
-					},
-					"response": []
 				}
 			],
 			"description": "All available player endpoints"
@@ -176,33 +176,30 @@
 			"name": "Room",
 			"item": [
 				{
-					"name": "Join Room",
+					"name": "Get room",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
 					"request": {
-						"method": "POST",
+						"method": "GET",
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"player_id\": 1\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
+							"raw": ""
 						},
 						"url": {
-							"raw": "{{base_url}}/rooms/:id/join",
+							"raw": "{{base_url}}/rooms/:id",
 							"host": [
 								"{{base_url}}"
 							],
 							"path": [
 								"rooms",
-								":id",
-								"join"
+								":id"
 							],
 							"variable": [
 								{
 									"key": "id",
-									"value": ""
+									"value": "16"
 								}
 							]
 						}
@@ -233,7 +230,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"Room 1\",\n  \"max_players\": 6\n}",
+							"raw": "{\n  \"name\": \"Nome da Sala\", \n  \"max_players\": 6\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -253,30 +250,33 @@
 					"response": []
 				},
 				{
-					"name": "Get room",
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
+					"name": "Join Room",
 					"request": {
-						"method": "GET",
+						"method": "POST",
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": ""
+							"raw": "{\n  \"player_id\": 16\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						},
 						"url": {
-							"raw": "{{base_url}}/rooms/:id",
+							"raw": "{{base_url}}/rooms/:id/join",
 							"host": [
 								"{{base_url}}"
 							],
 							"path": [
 								"rooms",
-								":id"
+								":id",
+								"join"
 							],
 							"variable": [
 								{
 									"key": "id",
-									"value": ""
+									"value": "16"
 								}
 							]
 						}
@@ -290,7 +290,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"player_id\": 1\n}",
+							"raw": "{\n    \"player_id\": 14\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -310,7 +310,63 @@
 							"variable": [
 								{
 									"key": "id",
-									"value": ""
+									"value": "14"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Start a new game",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/rooms/:id/start",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"rooms",
+								":id",
+								"start"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "14"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get player hand",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/rooms/:id/player_hand?player_id=16",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"rooms",
+								":id",
+								"player_hand"
+							],
+							"query": [
+								{
+									"key": "player_id",
+									"value": "16"
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "16"
 								}
 							]
 						}

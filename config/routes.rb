@@ -8,6 +8,7 @@ Rails.application.routes.draw do
       post :join
       post :leave
       post :start
+      get :player_hand
     end
   end
 

@@ -93,4 +93,40 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_includes response.body, "Game already started"
   end
+
+  test "should get player hand" do
+    room = Room.create(name: "Test Room", max_players: 6)
+    playerOne = Player.create(name: "Test Player One")
+    playerTwo = Player.create(name: "Test Player Two")
+    post join_room_url(room), params: { player_id: playerOne.id }
+    post join_room_url(room), params: { player_id: playerTwo.id }
+    assert_response :ok
+
+    post start_room_url(room)
+    assert_response :ok
+
+    get player_hand_room_url(room), params: { player_id: playerOne.id }
+
+    assert_response :ok
+    assert_includes response.body, "Test Player One"
+  end
+
+  test "should not get player hand when player not in room" do
+    room = Room.create(name: "Test Room", max_players: 6)
+    player = Player.create(name: "Test Player")
+
+    get player_hand_room_url(room), params: { player_id: player.id }
+    assert_response :not_found
+  end
+
+  test "should not get player hand when game not started" do
+    room = Room.create(name: "Test Room", max_players: 6)
+    player = Player.create(name: "Test Player")
+
+    post join_room_url(room), params: { player_id: player.id }
+    assert_response :ok
+
+    get player_hand_room_url(room), params: { player_id: player.id }
+    assert_response :unprocessable_entity
+  end
 end
