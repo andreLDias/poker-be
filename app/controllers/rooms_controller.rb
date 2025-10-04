@@ -21,6 +21,7 @@ class RoomsController < ApplicationController
       render json: { errors: room.errors }, status: :unprocessable_entity
     end
   end
+
   # POST /rooms/:id/join
   def join
     room = Room.find(params[:id])
@@ -96,7 +97,7 @@ class RoomsController < ApplicationController
   private
 
   def room_params
-    params.require(:room).permit(:name, :max_players)
+    params.permit(:name, :max_players)
   end
 
   def room_with_players(room)
@@ -104,7 +105,8 @@ class RoomsController < ApplicationController
       id: room.id,
       name: room.name,
       max_players: room.max_players,
-      current_players: room.players.map { |player| { id: player.id, name: player.name, chips: player.chips } }
+      current_players: room.players.map { |player| { id: player.id, name: player.name, chips: player.chips } },
+      game_phase: room.game&.phase
     }
   end
 
