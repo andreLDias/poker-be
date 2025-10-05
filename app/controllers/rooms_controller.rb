@@ -74,14 +74,13 @@ class RoomsController < ApplicationController
     game = room.create_game!(
       phase: :pre_flop,
       community_cards: [],
-      pot: 0
+      pot: 0,
+      deck_cards: []
     )
 
     distribute_cards(game, room.players)
-
     first_player = room.players.first
     game.update!(current_player: first_player)
-
     room.update!(status: :in_progress)
 
     render json: {
@@ -89,7 +88,9 @@ class RoomsController < ApplicationController
       initial_state: {
         players: room.players.map { |player| player_state(player, game) },
         community_cards: game.community_cards,
-        pot: game.pot
+        pot: game.pot,
+        current_turn: first_player.id,
+        game_phase: game.phase
       }
     }
   end
@@ -147,14 +148,19 @@ class RoomsController < ApplicationController
   end
 
   def distribute_cards(game, players)
-    # TODO: Implement logic to distribute cards
+    deck = DeckService.new
+
     players.each do |player|
+      player_cards = deck.draw(2)
+
       PlayerHand.create!(
         game: game,
         player: player,
-        cards: [ "2H", "5D" ] # TODO: Mock for now
+        cards: player_cards
       )
     end
+
+    game.update!(deck_cards: deck.instance_variable_get(:@cards))
   end
 
   def player_state(player, game)
