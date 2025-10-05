@@ -11,6 +11,12 @@ class RoomsController < ApplicationController
     render json: room_with_players(room)
   end
 
+  # GET /rooms/:id/match_histories
+  def match_histories
+    room = Room.find(params[:id])
+    render json: room.match_histories
+  end
+
   # POST /rooms
   def create
     room = Room.new(room_params)
