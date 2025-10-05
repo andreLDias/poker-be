@@ -400,4 +400,38 @@ end
     assert_response :unprocessable_entity
     assert_includes response.body, "Not your turn"
   end
+
+  test "should save match history when game ends" do
+    room = Room.create!(name: "Test Room", max_players: 6)
+    player1 = Player.create!(name: "Player 1")
+    player2 = Player.create!(name: "Player 2")
+    room.players << [ player1, player2 ]
+
+    post start_room_url(room)
+    game = room.reload.game
+
+    player1_hand = PlayerHand.find_by(game: game, player: player1)
+    player2_hand = PlayerHand.find_by(game: game, player: player2)
+
+    player1_hand.update!(cards: [ "2H", "2D" ])
+    player2_hand.update!(cards: [ "3C", "4S" ])
+    game.update!(
+      phase: :river,
+      community_cards: [ "KC", "QS", "JH", "8D", "5S" ],
+      pot: 200
+    )
+
+    assert_difference "MatchHistory.count", 1 do
+      post end_room_url(room)
+    end
+
+    assert_response :success
+
+    match_history = MatchHistory.last
+
+    assert_equal room.id, match_history.room_id
+    assert_equal player1.id, match_history.winner_id
+    assert_equal 200, match_history.pot
+    assert_equal "Pair", match_history.hand_type
+  end
 end
