@@ -47,7 +47,7 @@ class PokerHandEvaluatorService
 
     if rank_counts.values.include?(4)
       { hand_type: :four_of_a_kind, rank: HAND_RANKS[:four_of_a_kind] }
-    elsif rank_counts.values.sort.reverse[0..1] == [3, 2]
+    elsif rank_counts.values.sort.reverse[0..1] == [ 3, 2 ]
       { hand_type: :full_house, rank: HAND_RANKS[:full_house] }
     elsif flush_cards.size >= 5
       { hand_type: :flush, rank: HAND_RANKS[:flush] }
@@ -74,9 +74,9 @@ class PokerHandEvaluatorService
     end
 
     if indexes.include?(12)
-      low_straight = [0, 1, 2, 3]
+      low_straight = [ 0, 1, 2, 3 ]
       if low_straight.all? { |i| indexes.include?(i) }
-        return [0, 1, 2, 3, 12]
+        return [ 0, 1, 2, 3, 12 ]
       end
     end
 
