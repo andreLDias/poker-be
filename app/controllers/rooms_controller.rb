@@ -89,7 +89,8 @@ class RoomsController < ApplicationController
         players: room.players.map { |player| player_state(player, game) },
         community_cards: game.community_cards,
         pot: game.pot,
-        current_turn: first_player.id
+        current_turn: first_player.id,
+        game_phase: game.phase
       }
     }
   end

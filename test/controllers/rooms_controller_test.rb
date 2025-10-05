@@ -183,6 +183,8 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     (player1_hand.cards + player2_hand.cards).each do |card|
       assert_match /\A(?:[2-9]|10|[JQKA])[HDCS]\z/, card
     end
+
+    assert_equal "pre_flop", game.phase
   end
 
   test "should save deck state when game starts" do
