@@ -258,6 +258,31 @@
 								}
 							},
 							"response": []
+						},
+						{
+							"name": "End game",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/rooms/:id/end",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"rooms",
+										":id",
+										"end"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "18"
+										}
+									]
+								}
+							},
+							"response": []
 						}
 					],
 					"description": "All games related endpoints"
