@@ -256,7 +256,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"player_id\": 16\n}",
+							"raw": "{\n  \"player_id\": 24\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -362,6 +362,31 @@
 									"key": "player_id",
 									"value": "16"
 								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "16"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Start game",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/rooms/:id/start",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"rooms",
+								":id",
+								"start"
 							],
 							"variable": [
 								{

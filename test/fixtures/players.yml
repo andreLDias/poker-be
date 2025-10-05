@@ -1,0 +1,7 @@
+one:
+  name: "Player One"
+  chips: 1000
+
+two:
+  name: "Player Two"
+  chips: 1000

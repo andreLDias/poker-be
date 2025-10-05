@@ -1,0 +1,4 @@
+one:
+  name: "Test Room"
+  max_players: 6
+  status: 0
