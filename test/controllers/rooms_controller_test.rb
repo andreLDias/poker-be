@@ -345,4 +345,59 @@ end
     assert_equal player1.id, response_data["winner"]["player_id"]
     assert_equal "High card", response_data["winner"]["hand"]
   end
+
+  test "should process check action" do
+    room = Room.create!(name: "Test Room", max_players: 6)
+    player1 = Player.create!(name: "Player 1", chips: 1000)
+    player2 = Player.create!(name: "Player 2", chips: 1000)
+    room.players << [ player1, player2 ]
+
+    post start_room_url(room)
+    game = room.reload.game
+    game.update!(current_player: player1)
+
+    post action_room_url(room), params: { player_id: player1.id, player_action: "check" }
+
+    assert_response :success
+    assert_includes response.body, "Action performed successfully"
+  end
+
+  test "should process raise action" do
+    room = Room.create!(name: "Test Room", max_players: 6)
+    player1 = Player.create!(name: "Player 1", chips: 1000)
+    player2 = Player.create!(name: "Player 2", chips: 1000)
+    room.players << [ player1, player2 ]
+
+    post start_room_url(room)
+    game = room.reload.game
+    game.update!(current_player: player1)
+
+    post action_room_url(room), params: {
+      player_id: player1.id,
+      player_action: "raise",
+      amount: 50
+    }
+
+    assert_response :success
+    game.reload
+
+    assert_equal 50, game.pot
+    assert_equal 950, player1.reload.chips
+  end
+
+  test "should not allow action when not player turn" do
+    room = Room.create!(name: "Test Room", max_players: 6)
+    player1 = Player.create!(name: "Player 1", chips: 1000)
+    player2 = Player.create!(name: "Player 2", chips: 1000)
+    room.players << [ player1, player2 ]
+
+    post start_room_url(room)
+    game = room.reload.game
+    game.update!(current_player: player1)
+
+    post action_room_url(room), params: { player_id: player2.id, player_action: "check" }
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, "Not your turn"
+  end
 end

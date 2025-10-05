@@ -283,6 +283,40 @@
 								}
 							},
 							"response": []
+						},
+						{
+							"name": "Perform action",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"player_id\": 1,\n  \"player_action\": \"check\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/rooms/:id/action",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"rooms",
+										":id",
+										"action"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "16"
+										}
+									]
+								}
+							},
+							"response": []
 						}
 					],
 					"description": "All games related endpoints"
