@@ -251,6 +251,9 @@ class RoomsController < ApplicationController
       name: room.name,
       max_players: room.max_players,
       current_players: room.players.map { |player| { id: player.id, name: player.name, chips: player.chips } },
+      community_cards: room.game&.community_cards,
+      pot: room.game&.pot,
+      current_turn: room.game&.current_player&.id,
       game_phase: room.game&.phase
     }
   end
