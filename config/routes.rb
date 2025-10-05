@@ -7,9 +7,12 @@ Rails.application.routes.draw do
     member do
       post :join
       post :leave
+
+      # Game related endpoints
       post :start
       get :player_hand
       post :next_phase
+      post :end
     end
   end
 end
