@@ -1,6 +1,6 @@
 class DeckService
   SUITS = %w[H D C S]  # H -> Hearts, D -> Diamonds, C -> Clubs, S -> Spades
-  RANKS = %w[2 3 4 5 6 7 8 9 10 J Q K A]  # J -> Jack, Q -> Queen, K -> King, A -> Ace
+  RANKS = %w[2 3 4 5 6 7 8 9 T J Q K A]  # T -> Ten, J -> Jack, Q -> Queen, K -> King, A -> Ace
 
   def initialize
     @cards = generate_deck

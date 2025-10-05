@@ -125,6 +125,30 @@ class RoomsController < ApplicationController
     }
   end
 
+  # POST /rooms/:id/end
+  def end
+    room = Room.find(params[:id])
+    game = room.game
+
+    unless game
+      return render json: { error: "No game in progress" }, status: :unprocessable_entity
+    end
+
+    unless game.river? || game.showdown?
+      return render json: { error: "Game can only end after river phase" }, status: :unprocessable_entity
+    end
+
+    winner_info = determine_winner(game)
+
+    game.update!(phase: :showdown)
+    room.update!(status: :finished)
+
+    render json: {
+      winner: winner_info,
+      pot: game.pot
+    }
+  end
+
   # GET /rooms/:id/player_hand?player_id=player_id
   def player_hand
     room = Room.find(params[:id])
@@ -227,5 +251,27 @@ class RoomsController < ApplicationController
       community_cards: game.community_cards + river_card,
       deck_cards: deck.instance_variable_get(:@cards)
     )
+  end
+
+  def determine_winner(game)
+    evaluated_hands = game.player_hands.map do |player_hand|
+      all_cards = player_hand.cards + game.community_cards
+      hand_evaluation = PokerHandEvaluatorService.evaluate(all_cards)
+
+      {
+        player: player_hand.player,
+        hand_evaluation: hand_evaluation,
+        cards: player_hand.cards
+      }
+    end
+
+    best_hand = evaluated_hands.max_by { |hand| hand[:hand_evaluation][:rank] }
+
+    {
+      player_id: best_hand[:player].id,
+      player_name: best_hand[:player].name,
+      hand: best_hand[:hand_evaluation][:hand_type].to_s.humanize,
+      cards: best_hand[:cards]
+    }
   end
 end

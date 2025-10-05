@@ -11,6 +11,8 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     @room.players << [ @player1, @player2 ]
   end
 
+  CARD_REGEX = /\A[2-9TJQKA][HDCS]\z/
+
   test "should create room" do
     assert_difference("Room.count") do
       post rooms_url, params: { name: "Test Room", max_players: 6 }
@@ -181,7 +183,7 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 2, player2_hand.cards.size
 
     (player1_hand.cards + player2_hand.cards).each do |card|
-      assert_match /\A(?:[2-9]|10|[JQKA])[HDCS]\z/, card
+      assert_match CARD_REGEX, card
     end
 
     assert_equal "pre_flop", game.phase
@@ -201,7 +203,7 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     game = room.reload.game
 
     assert_equal 48, game.deck_cards.size
-    assert game.deck_cards.all? { |card| card.match(/\A(?:[2-9]|10|[JQKA])[HDCS]\z/) }
+    assert game.deck_cards.all? { |card| card.match(CARD_REGEX) }
   end
 
   test "should use same deck across phases" do
@@ -224,5 +226,123 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal 45, flop_deck_size
     assert_equal 3, initial_deck_size - flop_deck_size
+  end
+
+  test "should end game and determine winner with pair" do
+  room = Room.create!(name: "Test Room", max_players: 6)
+  player1 = Player.create!(name: "Player 1")
+  player2 = Player.create!(name: "Player 2")
+  room.players << [ player1, player2 ]
+
+  post start_room_url(room)
+  assert_response :success
+
+  game = room.reload.game
+
+  player1_hand = PlayerHand.find_by(game: game, player: player1)
+  player2_hand = PlayerHand.find_by(game: game, player: player2)
+
+  player1_hand ||= PlayerHand.create!(game: game, player: player1, cards: [])
+  player2_hand ||= PlayerHand.create!(game: game, player: player2, cards: [])
+
+  player1_hand.update!(cards: [ "2H", "2D" ]) # Pair
+  player2_hand.update!(cards: [ "3C", "4S" ]) # High card
+
+  game.update!(
+    phase: :river,
+    community_cards: [ "KC", "QS", "JH", "8D", "5S" ],
+    pot: 200
+  )
+
+  post end_room_url(room)
+  assert_response :success
+
+  response_data = JSON.parse(response.body)
+  assert_equal "Pair", response_data["winner"]["hand"]
+  assert_equal player1.id, response_data["winner"]["player_id"]
+end
+
+test "should end game and determine winner with flush" do
+  room = Room.create!(name: "Test Room", max_players: 6)
+  player1 = Player.create!(name: "Player 1")
+  player2 = Player.create!(name: "Player 2")
+  room.players << [ player1, player2 ]
+
+  post start_room_url(room)
+  game = room.reload.game
+
+  player1_hand = PlayerHand.find_by(game: game, player: player1)
+  player2_hand = PlayerHand.find_by(game: game, player: player2)
+
+  player1_hand ||= PlayerHand.create!(game: game, player: player1, cards: [])
+  player2_hand ||= PlayerHand.create!(game: game, player: player2, cards: [])
+
+  player1_hand.update!(cards: [ "2H", "5H" ]) # Flush
+  player2_hand.update!(cards: [ "AC", "AD" ]) # Pair
+
+  game.update!(
+    phase: :river,
+    community_cards: [ "8H", "JH", "AH", "3H", "4S" ],
+    pot: 300
+  )
+
+  post end_room_url(room)
+  assert_response :success
+
+  response_data = JSON.parse(response.body)
+  assert_equal "Flush", response_data["winner"]["hand"]
+  assert_equal player1.id, response_data["winner"]["player_id"]
+end
+
+  test "should not end game if not at river phase" do
+    room = Room.create!(name: "Test Room", max_players: 6)
+    player1 = Player.create!(name: "Player 1")
+    player2 = Player.create!(name: "Player 2")
+    room.players << [ player1, player2 ]
+
+    post start_room_url(room)
+    game = room.reload.game
+    game.update!(phase: :flop)
+
+    post end_room_url(room)
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, "Game can only end after river phase"
+  end
+
+  test "should not end game if no game in progress" do
+    room = Room.create!(name: "Test Room", max_players: 6)
+
+    post end_room_url(room)
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, "No game in progress"
+  end
+
+  test "should handle tie with high card" do
+    room = Room.create!(name: "Test Room", max_players: 6)
+    player1 = Player.create!(name: "Player 1")
+    player2 = Player.create!(name: "Player 2")
+    room.players << [ player1, player2 ]
+
+    post start_room_url(room)
+    game = room.reload.game
+
+    PlayerHand.where(game: game, player: player1).update_all(cards: [ "AH", "2D" ]) # High card (Ace)
+    PlayerHand.where(game: game, player: player2).update_all(cards: [ "KC", "QD" ]) # High card (King)
+    game.update!(
+      phase: :river,
+      community_cards: [ "9C", "7S", "3H", "4D", "6S" ],
+      pot: 100
+    )
+
+    post end_room_url(room)
+
+    assert_response :success
+
+    response_data = JSON.parse(response.body)
+
+    assert_equal player1.id, response_data["winner"]["player_id"]
+    assert_equal "High card", response_data["winner"]["hand"]
   end
 end

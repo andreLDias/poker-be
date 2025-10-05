@@ -1,6 +1,8 @@
 require "test_helper"
 
 class DeckServiceTest < ActiveSupport::TestCase
+CARD_REGEX = /\A[2-9TJQKA][HDCS]\z/
+
   test "should generate complete deck" do
     deck = DeckService.new
     assert_equal 52, deck.remaining
@@ -30,7 +32,7 @@ class DeckServiceTest < ActiveSupport::TestCase
     cards = deck.draw(5)
 
     cards.each do |card|
-      assert_match /\A(?:[2-9]|10|[JQKA])[HDCS]\z/, card
+      assert_match CARD_REGEX, card
     end
   end
 
