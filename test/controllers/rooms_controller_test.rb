@@ -203,4 +203,26 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 48, game.deck_cards.size
     assert game.deck_cards.all? { |card| card.match(/\A(?:[2-9]|10|[JQKA])[HDCS]\z/) }
   end
+
+  test "should use same deck across phases" do
+    room = Room.create!(name: "Test Room", max_players: 6)
+    player1 = Player.create!(name: "Player 1")
+    player2 = Player.create!(name: "Player 2")
+    room.players << [ player1, player2 ]
+
+    post start_room_url(room)
+    assert_response :success
+
+    game = room.reload.game
+    initial_deck_size = game.deck_cards.size
+
+    post next_phase_room_url(room)
+    assert_response :success
+
+    game.reload
+    flop_deck_size = game.deck_cards.size
+
+    assert_equal 45, flop_deck_size
+    assert_equal 3, initial_deck_size - flop_deck_size
+  end
 end

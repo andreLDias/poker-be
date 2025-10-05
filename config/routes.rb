@@ -9,15 +9,7 @@ Rails.application.routes.draw do
       post :leave
       post :start
       get :player_hand
-    end
-  end
-
-  # Games
-  resources :games, only: [ :index, :create, :show ] do
-    member do
-      post :action
       post :next_phase
-      post :end
     end
   end
 end

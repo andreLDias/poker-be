@@ -95,6 +95,36 @@ class RoomsController < ApplicationController
     }
   end
 
+  # POST /rooms/:id/next_phase
+  def next_phase
+    room = Room.find(params[:id])
+    game = room.game
+
+    unless game
+      return render json: { error: "No game in progress" }, status: :unprocessable_entity
+    end
+
+    deck = DeckService.new
+    deck.instance_variable_set(:@cards, game.deck_cards)
+
+    case game.phase
+    when "pre_flop"
+      advance_to_flop(game, deck)
+    when "flop"
+      advance_to_turn(game, deck)
+    when "turn"
+      advance_to_river(game, deck)
+    when "river"
+      return render json: { error: "Game is already at river phase" }, status: :unprocessable_entity
+    end
+
+    render json: {
+      phase: game.phase,
+      community_cards: game.community_cards,
+      pot: game.pot
+    }
+  end
+
   # GET /rooms/:id/player_hand?player_id=player_id
   def player_hand
     room = Room.find(params[:id])
@@ -170,5 +200,32 @@ class RoomsController < ApplicationController
       cards: player_hand&.cards || [],
       chips: player.chips
     }
+  end
+
+  def advance_to_flop(game, deck)
+    flop_cards = deck.draw(3)
+    game.update!(
+      phase: :flop,
+      community_cards: flop_cards,
+      deck_cards: deck.instance_variable_get(:@cards)
+    )
+  end
+
+  def advance_to_turn(game, deck)
+    turn_card = deck.draw(1)
+    game.update!(
+      phase: :turn,
+      community_cards: game.community_cards + turn_card,
+      deck_cards: deck.instance_variable_get(:@cards)
+    )
+  end
+
+  def advance_to_river(game, deck)
+    river_card = deck.draw(1)
+    game.update!(
+      phase: :river,
+      community_cards: game.community_cards + river_card,
+      deck_cards: deck.instance_variable_get(:@cards)
+    )
   end
 end
