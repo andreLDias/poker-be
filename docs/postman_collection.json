@@ -199,7 +199,7 @@
 							"variable": [
 								{
 									"key": "id",
-									"value": "16"
+									"value": "17"
 								}
 							]
 						}
@@ -256,7 +256,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"player_id\": 24\n}",
+							"raw": "{\n  \"player_id\": 2\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -276,7 +276,7 @@
 							"variable": [
 								{
 									"key": "id",
-									"value": "16"
+									"value": "18"
 								}
 							]
 						}
@@ -335,7 +335,7 @@
 							"variable": [
 								{
 									"key": "id",
-									"value": "14"
+									"value": "18"
 								}
 							]
 						}
@@ -348,7 +348,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{base_url}}/rooms/:id/player_hand?player_id=16",
+							"raw": "{{base_url}}/rooms/:id/player_hand?player_id=1",
 							"host": [
 								"{{base_url}}"
 							],
@@ -360,38 +360,13 @@
 							"query": [
 								{
 									"key": "player_id",
-									"value": "16"
+									"value": "1"
 								}
 							],
 							"variable": [
 								{
 									"key": "id",
-									"value": "16"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Start game",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"url": {
-							"raw": "{{base_url}}/rooms/:id/start",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"rooms",
-								":id",
-								"start"
-							],
-							"variable": [
-								{
-									"key": "id",
-									"value": "16"
+									"value": "17"
 								}
 							]
 						}
