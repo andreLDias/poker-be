@@ -7,6 +7,7 @@ Rails.application.routes.draw do
     member do
       post :join
       post :leave
+      get :match_histories
 
       # Game related endpoints
       post :start

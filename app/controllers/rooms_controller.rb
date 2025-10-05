@@ -11,6 +11,12 @@ class RoomsController < ApplicationController
     render json: room_with_players(room)
   end
 
+  # GET /rooms/:id/match_histories
+  def match_histories
+    room = Room.find(params[:id])
+    render json: room.match_histories
+  end
+
   # POST /rooms
   def create
     room = Room.new(room_params)
@@ -187,6 +193,17 @@ class RoomsController < ApplicationController
 
     game.update!(phase: :showdown)
     room.update!(status: :finished)
+
+    MatchHistory.create!(
+      room: room,
+      winner_id: winner_info[:player_id],
+      pot: game.pot,
+      hand_type: winner_info[:hand],
+      final_cards: {
+        winner_cards: winner_info[:cards],
+        community_cards: game.community_cards
+      }
+    )
 
     render json: {
       winner: winner_info,
