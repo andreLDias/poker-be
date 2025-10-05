@@ -10,6 +10,7 @@ Rails.application.routes.draw do
 
       # Game related endpoints
       post :start
+      post :action
       get :player_hand
       post :next_phase
       post :end

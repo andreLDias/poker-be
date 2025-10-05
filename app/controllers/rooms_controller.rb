@@ -125,6 +125,51 @@ class RoomsController < ApplicationController
     }
   end
 
+  # POST /rooms/:id/action
+  def action
+    room = Room.find(params[:id])
+    game = room.game
+    player = Player.find(action_params[:player_id])
+
+    unless game
+      return render json: { error: "No game in progress" }, status: :unprocessable_entity
+    end
+
+    unless game.current_player == player
+      return render json: { error: "Not your turn" }, status: :unprocessable_entity
+    end
+
+    action_type = action_params[:player_action].to_s.downcase
+
+    case action_type
+    when "check"
+      process_check(game, player)
+    when "call"
+      process_call(game, player)
+    when "raise"
+      process_raise(game, player, action_params[:amount])
+    when "fold"
+      process_fold(game, player)
+    else
+      return render json: { error: "Invalid action" }, status: :unprocessable_entity
+    end
+
+    unless response_body.present?
+      advance_turn(game, room.players)
+    end
+
+    unless performed?
+      render json: {
+        message: "Action performed successfully",
+        game_state: {
+          current_turn: game.current_player&.id,
+          pot: game.pot,
+          last_action: action_type
+        }
+      }
+    end
+  end
+
   # POST /rooms/:id/end
   def end
     room = Room.find(params[:id])
@@ -273,5 +318,63 @@ class RoomsController < ApplicationController
       hand: best_hand[:hand_evaluation][:hand_type].to_s.humanize,
       cards: best_hand[:cards]
     }
+  end
+
+  def action_params
+    params.permit(:player_id, :player_action, :amount)
+  end
+
+  def process_check(game, player)
+    if game.current_bet.to_i > 0
+      render json: { error: "Cannot check when there is a current bet" }, status: :unprocessable_entity
+    end
+
+    nil
+  end
+
+  def process_call(game, player)
+    current_bet = game.current_bet || 0
+    player_bet = [ current_bet, player.chips ].min
+
+    player.update!(chips: player.chips - player_bet)
+    game.update!(pot: game.pot + player_bet)
+  end
+
+  def process_raise(game, player, amount)
+    amount = amount.to_i
+
+    if amount <= (game.current_bet || 0)
+      return render json: { error: "Raise amount must be higher than current bet" }, status: :unprocessable_entity
+    end
+
+    if amount > player.chips
+      return render json: { error: "Not enough chips" }, status: :unprocessable_entity
+    end
+
+    player.update!(chips: player.chips - amount)
+    game.update!(
+      pot: game.pot + amount,
+      current_bet: amount
+    )
+  end
+
+  def process_fold(game, player)
+    player_hand = PlayerHand.find_by(game: game, player: player)
+    player_hand&.update!(folded: true)
+  end
+
+  def advance_turn(game, players)
+    active_players = players.reject do |p|
+      PlayerHand.find_by(game: game, player: p)&.folded?
+    end
+
+    current_index = active_players.index(game.current_player)
+    next_index = (current_index + 1) % active_players.size
+
+    if next_index == 0
+      game.update!(current_bet: 0)
+    end
+
+    game.update!(current_player: active_players[next_index])
   end
 end

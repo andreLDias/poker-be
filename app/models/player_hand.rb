@@ -2,6 +2,8 @@ class PlayerHand < ApplicationRecord
   belongs_to :game
   belongs_to :player
 
+  attribute :folded, :boolean, default: false
+
   enum hand_rank: {
     high_card: 1,
     pair: 2,

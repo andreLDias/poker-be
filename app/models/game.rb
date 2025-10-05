@@ -4,6 +4,7 @@ class Game < ApplicationRecord
   has_many :player_hands
 
   attribute :deck_cards, :json, default: []
+  attribute :current_bet, :integer, default: 0
 
   enum :phase, { pre_flop: 0, flop: 1, turn: 2, river: 3, showdown: 4 }
 end
