@@ -8,7 +8,7 @@ class DeckService
   end
 
   def draw(num = 1)
-    if @cards.empty?
+    if !@cards || @cards.empty?
       raise StandardError, "Deck is empty"
     end
 
