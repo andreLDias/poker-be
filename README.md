@@ -76,16 +76,12 @@ rails test
 - `GET /rooms/:id` - Get room details
 - `POST /rooms/:id/join` - Join a room
 - `POST /rooms/:id/leave` - Leave a room
+- `GET /rooms/:id/match_histories` - Get match history for a room
 - `POST /rooms/:id/start` - Start a game in the room
-
-### Games
-
-- `GET /games` - List all games
-- `POST /games` - Create a new game
-- `GET /games/:id` - Get game details
-- `POST /games/:id/action` - Perform a game action (check, call, raise, fold)
-- `POST /games/:id/next_phase` - Advance to next game phase
-- `POST /games/:id/end` - End the current game
+- `POST /rooms/:id/action` - Perform a game action (check, call, raise, fold)
+- `GET /rooms/:id/player_hand` - Get player's hand in a room
+- `POST /rooms/:id/next_phase` - Advance to next game phase
+- `POST /rooms/:id/end` - End the current game
 
 ## Data Models
 
@@ -144,4 +140,3 @@ rails db:reset
 Postgres config can be found at `config/database.yml`.
 
 Environment-specific settings are located in `config/environments/`.
-
