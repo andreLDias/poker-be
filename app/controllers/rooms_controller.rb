@@ -14,6 +14,7 @@ class RoomsController < ApplicationController
   # GET /rooms/:id/match_histories
   def match_histories
     room = Room.find(params[:id])
+
     render json: room.match_histories
   end
 
@@ -161,6 +162,7 @@ class RoomsController < ApplicationController
     end
 
     unless response_body.present?
+      mark_player_action(game, player)
       advance_turn(game, room.players)
     end
 
@@ -190,14 +192,17 @@ class RoomsController < ApplicationController
     end
 
     winner_info = determine_winner(game)
+    winner = Player.find(winner_info[:player_id])
+    pot_amount = game.pot
 
-    game.update!(phase: :showdown)
+    winner.update!(chips: winner.chips + pot_amount)
+    game.update!(phase: :showdown, pot: 0)
     room.update!(status: :finished)
 
     MatchHistory.create!(
       room: room,
       winner_id: winner_info[:player_id],
-      pot: game.pot,
+      pot: pot_amount,
       hand_type: winner_info[:hand],
       final_cards: {
         winner_cards: winner_info[:cards],
@@ -207,7 +212,7 @@ class RoomsController < ApplicationController
 
     render json: {
       winner: winner_info,
-      pot: game.pot
+      pot: pot_amount
     }
   end
 
@@ -383,18 +388,46 @@ class RoomsController < ApplicationController
     player_hand&.update!(folded: true)
   end
 
+  def mark_player_action(game, player)
+    player_hand = PlayerHand.find_by(game: game, player: player)
+    player_hand&.update!(last_action_phase: game.phase)
+  end
+
   def advance_turn(game, players)
-    active_players = players.reject do |p|
-      PlayerHand.find_by(game: game, player: p)&.folded?
-    end
+    active_players = game.active_players
+    return if active_players.empty?
 
     current_index = active_players.index(game.current_player)
-    next_index = (current_index + 1) % active_players.size
-
-    if next_index == 0
-      game.update!(current_bet: 0)
+    if current_index.nil?
+      game.update!(current_player: active_players.first)
+    else
+      next_index = (current_index + 1) % active_players.size
+      game.update!(current_player: active_players[next_index])
     end
 
-    game.update!(current_player: active_players[next_index])
+    if game.all_players_acted_in_current_phase?
+      advance_to_next_phase(game)
+    end
+  end
+
+  def advance_to_next_phase(game)
+    deck = DeckService.new
+    deck.instance_variable_set(:@cards, game.deck_cards)
+
+    case game.phase
+    when "pre_flop"
+      advance_to_flop(game, deck)
+    when "flop"
+      advance_to_turn(game, deck)
+    when "turn"
+      advance_to_river(game, deck)
+    end
+
+    reset_betting_round(game)
+  end
+
+  def reset_betting_round(game)
+    game.update!(current_bet: 0)
+    game.player_hands.update_all(last_action_phase: nil)
   end
 end
