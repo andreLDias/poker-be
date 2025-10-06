@@ -463,7 +463,7 @@ end
     player2 = Player.create(name: "Player 2", chips: 1000)
     player3 = Player.create(name: "Player 3", chips: 1000)
 
-    room.players << [player1, player2, player3]
+    room.players << [ player1, player2, player3 ]
 
     post start_room_url(room)
     game = room.game
@@ -489,7 +489,7 @@ end
     player2 = Player.create(name: "Player 2", chips: 1000)
     player3 = Player.create(name: "Player 3", chips: 1000)
 
-    room.players << [player1, player2, player3]
+    room.players << [ player1, player2, player3 ]
 
     post start_room_url(room)
     game = room.game
@@ -511,7 +511,7 @@ end
     player2 = Player.create(name: "Player 2", chips: 1000)
     player3 = Player.create(name: "Player 3", chips: 1000)
 
-    room.players << [player1, player2, player3]
+    room.players << [ player1, player2, player3 ]
 
     post start_room_url(room)
     game = room.game
@@ -534,7 +534,7 @@ end
     player1 = Player.create(name: "Player 1", chips: 1000)
     player2 = Player.create(name: "Player 2", chips: 1000)
 
-    room.players << [player1, player2]
+    room.players << [ player1, player2 ]
 
     post start_room_url(room)
     game = room.game
@@ -556,7 +556,7 @@ end
     player1 = Player.create(name: "Player 1", chips: 1000)
     player2 = Player.create(name: "Player 2", chips: 1000)
 
-    room.players << [player1, player2]
+    room.players << [ player1, player2 ]
 
     post start_room_url(room)
     game = room.game
