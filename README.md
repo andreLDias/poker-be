@@ -135,6 +135,10 @@ rails db:rollback
 rails db:reset
 ```
 
+## Database relations
+
+![Diagrama de relações do banco de dados](docs/db_relation.png)
+
 ## Configuration
 
 Postgres config can be found at `config/database.yml`.
