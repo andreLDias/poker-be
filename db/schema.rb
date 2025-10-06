@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_10_05_142938) do
+ActiveRecord::Schema[7.2].define(version: 2025_10_05_175551) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -23,8 +23,20 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_05_142938) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.json "deck_cards"
+    t.integer "current_bet"
     t.index ["current_player_id"], name: "index_games_on_current_player_id"
     t.index ["room_id"], name: "index_games_on_room_id"
+  end
+
+  create_table "match_histories", force: :cascade do |t|
+    t.bigint "room_id", null: false
+    t.integer "winner_id"
+    t.integer "pot"
+    t.string "hand_type"
+    t.json "final_cards"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_id"], name: "index_match_histories_on_room_id"
   end
 
   create_table "player_hands", force: :cascade do |t|
@@ -33,6 +45,8 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_05_142938) do
     t.json "cards"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "hand_rank"
+    t.boolean "folded"
     t.index ["game_id"], name: "index_player_hands_on_game_id"
     t.index ["player_id"], name: "index_player_hands_on_player_id"
   end
@@ -64,6 +78,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_05_142938) do
 
   add_foreign_key "games", "players", column: "current_player_id"
   add_foreign_key "games", "rooms"
+  add_foreign_key "match_histories", "rooms"
   add_foreign_key "player_hands", "games"
   add_foreign_key "player_hands", "players"
   add_foreign_key "room_players", "players"

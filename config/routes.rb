@@ -7,15 +7,12 @@ Rails.application.routes.draw do
     member do
       post :join
       post :leave
-      post :start
-      get :player_hand
-    end
-  end
+      get :match_histories
 
-  # Games
-  resources :games, only: [ :index, :create, :show ] do
-    member do
+      # Game related endpoints
+      post :start
       post :action
+      get :player_hand
       post :next_phase
       post :end
     end

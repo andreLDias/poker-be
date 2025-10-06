@@ -1,7 +1,7 @@
 # Helper method to generate community cards
 def generate_community_cards
   suits = %w[s h c d]
-  ranks = %w[A 2 3 4 5 6 7 8 9 10 J Q K]
+  ranks = %w[A 2 3 4 5 6 7 8 9 T J Q K]
 
   cards = []
   (3..5).to_a.sample.times do
@@ -14,7 +14,7 @@ end
 # Helper method to generate player cards
 def generate_player_cards
   suits = %w[s h c d]
-  ranks = %w[A 2 3 4 5 6 7 8 9 10 J Q K]
+  ranks = %w[A 2 3 4 5 6 7 8 9 T J Q K]
 
   cards = []
   2.times do
