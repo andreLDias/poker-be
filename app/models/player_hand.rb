@@ -16,4 +16,16 @@ class PlayerHand < ApplicationRecord
     straight_flush: 9,
     royal_flush: 10
   }
+
+  enum last_action_phase: {
+    pre_flop: 0,
+    flop: 1,
+    turn: 2,
+    river: 3
+  }
+
+  def acted_in_phase?(phase)
+    return false if folded?
+    last_action_phase == phase.to_s
+  end
 end

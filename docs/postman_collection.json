@@ -317,6 +317,31 @@
 								}
 							},
 							"response": []
+						},
+						{
+							"name": "Get Match history",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/rooms/:id/match_histories",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"rooms",
+										":id",
+										"match_histories"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "1"
+										}
+									]
+								}
+							},
+							"response": []
 						}
 					],
 					"description": "All games related endpoints"
