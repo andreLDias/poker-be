@@ -138,6 +138,33 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_includes response.body, "Test Player One"
+
+    response_data = JSON.parse(response.body)
+    assert_equal false, response_data["folded"]
+  end
+
+  test "should get player hand with folded cards" do
+    room = Room.create(name: "Test Room", max_players: 6)
+    playerOne = Player.create(name: "Test Player One")
+    playerTwo = Player.create(name: "Test Player Two")
+
+    post join_room_url(room), params: { player_id: playerOne.id }
+    post join_room_url(room), params: { player_id: playerTwo.id }
+
+    post start_room_url(room)
+
+    post action_room_url(room), params: {
+      player_id: playerOne.id,
+      player_action: "fold"
+    }
+
+    get player_hand_room_url(room), params: { player_id: playerOne.id }
+
+    assert_response :ok
+    assert_includes response.body, "Test Player"
+
+    response_data = JSON.parse(response.body)
+    assert_equal true, response_data["folded"]
   end
 
   test "should not get player hand when player not in room" do
