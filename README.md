@@ -1,6 +1,8 @@
 # Poker API
 
-An API for poker games
+An API for poker games. The frontend can be found [here](https://github.com/andreLDias/poker-fe).
+
+Follow frontend instructions at `poker-fe`'s README.md
 
 ## Prerequisites
 
@@ -119,6 +121,12 @@ rails test
 bundle exec rubocop
 ```
 
+### Postman collection
+
+You can find a collection with all the endpoints at `docs/postman_collection.json`.
+
+Open it with Postman to test endpoints.
+
 ### Database Management
 
 ```bash
@@ -133,14 +141,15 @@ rails db:rollback
 
 # Reset database
 rails db:reset
+
+# Drop database
+rails db:drop
 ```
 
 ## Database relations
 
-![Diagrama de relações do banco de dados](docs/db_relation.png)
+![Database relations](docs/db_relation.png)
 
 ## Configuration
 
 Postgres config can be found at `config/database.yml`.
-
-Environment-specific settings are located in `config/environments/`.
