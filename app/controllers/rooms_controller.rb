@@ -234,6 +234,7 @@ class RoomsController < ApplicationController
             chips: player.chips
           },
           cards: player_hand&.cards || [],
+          folded: player_hand&.folded,
           game_phase: game.phase
         }
       else
