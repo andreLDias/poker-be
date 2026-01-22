@@ -40,7 +40,7 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 
   # Generate fake data for testing and development
-  gem "faker", "~> 3.0"
+  gem "faker", "~> 3.6"
 
   # Mock framework for testing
   gem "mocha"
